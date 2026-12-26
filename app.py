@@ -7,7 +7,11 @@ from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, flash, session, Response, abort
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.environ.get("DCLM_DB_PATH", os.path.join(APP_DIR, "dclm_reports.db"))
+# Railway automatically provides RAILWAY_VOLUME_MOUNT_PATH when a Volume is attached.
+# DCLM_DB_PATH can override this; otherwise use the mounted volume, falling back
+# to the application directory for local development.
+VOLUME_PATH = os.environ.get("RAILWAY_VOLUME_MOUNT_PATH", APP_DIR)
+DB_PATH = os.environ.get("DCLM_DB_PATH", os.path.join(VOLUME_PATH, "dclm_reports.db"))
 SECRET_KEY = os.environ.get("FLASK_SECRET_KEY", "change-this-secret-before-deployment")
 ADMIN_PASSWORD = os.environ.get("DCLM_ADMIN_PASSWORD", "ChangeMe123!")
 
@@ -41,7 +45,10 @@ RETREAT_DAYS = {
 }
 
 def connect_db():
-    con = sqlite3.connect(DB_PATH)
+    # SQLite can create the database file, but it cannot create missing parent folders.
+    db_directory = os.path.dirname(os.path.abspath(DB_PATH))
+    os.makedirs(db_directory, exist_ok=True)
+    con = sqlite3.connect(DB_PATH, timeout=30)
     con.row_factory = sqlite3.Row
     return con
 
