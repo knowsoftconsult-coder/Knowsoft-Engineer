@@ -1,104 +1,53 @@
-# The Knowsoft Engineer v2
+# DCLM December 2026 Retreat – Online Reporting Portal
 
-Educational 3D building game for **7K Kids**.  
-Build houses stage-by-stage, earn points, value & sell the finished building for cash, unlock higher levels, and buy credits with **Paystack** when needed.
+A mobile-friendly web form for unit reporters, with a password-protected administrator area and CSV export.
 
-**No password required.** Progress is saved automatically (localStorage + optional server).
+## Included features
+- Public reporter form opened from one shared website URL.
+- 15 units/sections from the supplied Sections.pdf.
+- Registered expected strength automatically fills after selecting a unit.
+- Five fixed reporting days: 24–28 December 2026.
+- Attendance input is checked against each unit's registered strength.
+- Daily progress, challenges, recommendations and leader confirmation.
+- Submission timestamp and SQLite database storage.
+- Admin page to filter, view and print submissions.
+- Download all submitted records as CSV for Excel copy/paste or analysis.
 
-## Features
+## Run locally on Windows
+1. Install Python 3.10 or newer.
+2. Extract this ZIP.
+3. Open Command Prompt in the extracted folder.
+4. Run:
+   ```bash
+   py -m venv .venv
+   .venv\\Scripts\\activate
+   pip install -r requirements.txt
+   set FLASK_SECRET_KEY=put-a-long-random-secret-here
+   set DCLM_ADMIN_PASSWORD=choose-a-strong-admin-password
+   py app.py
+   ```
+5. Open `http://127.0.0.1:5000` to test the reporter form.
+6. Open `http://127.0.0.1:5000/admin/login` to view submissions.
 
-- **Levels**
-  - Level 1 – Bungalow
-  - Level 2 – Two Storey (unlock ₦3,000)
-  - Level 3 – Four Storey+ (unlock ₦8,000)
+The local address works only on the computer running the app. To let reporters submit from anywhere, deploy the project to a hosting provider.
 
-- **Stages per level**
-  1. Foundation Digging  
-  2. Concrete Pouring  
-  3. Block Work  
-  4. Slab / Decking (multi-storey)  
-  5. Roofing (tiles or steel)  
-  6. Doors & Windows  
-  7. Painting & Finishing  
+## Deploy to Render
+1. Create a GitHub repository and upload the extracted project files.
+2. In Render, choose **New + → Blueprint** and connect that repository (the included `render.yaml` is the deployment blueprint).
+3. Set the `DCLM_ADMIN_PASSWORD` environment variable to a strong password in the Render service settings.
+4. Confirm the persistent disk is attached at `/var/data` so reports remain saved after redeploys.
+5. Deploy. Render will provide a public URL such as `https://your-service.onrender.com`.
+6. Share that public URL with unit reporters. They do not need an account.
+7. The administrator opens `https://your-service.onrender.com/admin/login`, signs in, reviews submissions and downloads the CSV.
 
-- Wrong material → building collapses → start again  
-- Points at every correct stage  
-- Final **valuation** → **Sell** → receive cash  
-- Cash used to unlock next levels  
-- **Buy Credits** via Paystack when cash is insufficient  
+## Important deployment notes
+- Do not share the `/admin` link or password publicly.
+- Change the default admin password before deployment.
+- Use a persistent disk or managed database for production data retention. The included Render blueprint mounts a persistent disk.
+- Keep a separate downloaded CSV backup after each reporting day.
+- This starter portal does not send email or WhatsApp notifications.
+- Anyone with the public reporter link can submit a report. The portal does not authenticate individual reporters.
+- The expected counts reflect the names listed under each unit in the supplied register. Check the register if personnel are added or reassigned.
 
-## Run locally
-
-```bash
-npm install
-npm start
-```
-
-Open http://localhost:3000
-
-## Railway deployment
-
-1. Create a new Railway project from this folder (or connect the repo).
-2. Set the environment variables listed below.
-3. Deploy. Railway will run `npm start`.
-
-### Railway Environment Variables
-
-Copy and fill these in the Railway dashboard:
-
-```
-ADMIN_EMAIL=
-ADMIN_PASSWORD=
-ADMIN_USERNAME=
-APP_BASE_URL=https://your-app.up.railway.app
-APP_PUBLIC_URL=https://your-app.up.railway.app
-CORS_ORIGIN=*
-DATABASE_URL=
-EMAIL_FROM=info@knowsoft.org.uk
-FORCE_ADMIN_PASSWORD_CHANGE=true
-JWT_SECRET=change-me-to-a-long-random-string-at-least-32-chars
-MAIL_FROM=7K Kids <info@knowsoft.org.uk>
-NODE_ENV=production
-PAYSTACK_CURRENCY=NGN
-PAYSTACK_PUBLIC_KEY=pk_live_xxxxxxxx
-PAYSTACK_SECRET_KEY=sk_live_xxxxxxxx
-PAYSTACK_WEBHOOK_SECRET=
-PGSSL=true
-PREMIUM_AMOUNT_SUBUNIT=50000
-RESEND_API_KEY=
-TOKEN_TTL_HOURS=72
-TRIAL_MS=3600000
-```
-
-**Notes**
-
-- `APP_PUBLIC_URL` / `APP_BASE_URL` must be the public HTTPS URL of the Railway service (used for Paystack callback).
-- `PAYSTACK_PUBLIC_KEY` + `PAYSTACK_SECRET_KEY` are required for the “Buy Credits” flow.
-- `PREMIUM_AMOUNT_SUBUNIT` is the amount in kobo (50000 = ₦500).
-- This game itself does **not** require admin login or JWT for players – those variables are kept for compatibility with the main 7K Kids architecture.
-- `DATABASE_URL` is optional for this standalone package (progress is stored in a local JSON file). You can later point it at the shared Postgres used by 7K Kids.
-
-## Folder structure
-
-```
-knowsoft-engineer-v2/
-├── package.json
-├── server/
-│   └── index.js          # Express + Paystack + guest progress
-├── public/
-│   ├── index.html
-│   ├── css/styles.css
-│   ├── js/game.js        # Three.js game + economy
-│   └── assets/           # concept art
-└── README.md
-```
-
-## Integration with main 7K Kids app
-
-- Drop the `public` folder under `public/games/knowsoft-engineer/` or serve this service on its own subdomain.
-- Guest ID is stored in `localStorage` (`ke-guest-id`). You can later map it to a real kid account.
-- Score / cash / stars can be read from `/api/progress/load` and shown on the parent dashboard.
-
----
-
-7K Kids • Learn • Play • Grow
+## Administrator data handling
+The admin page lists submitted records. Select **Download all data (CSV)** to open the data in Excel, or copy/paste into the consolidated workbook. CSV includes all narrative and attendance fields.

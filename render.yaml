@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: dclm-december-2026-reporting
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: DCLM_ADMIN_PASSWORD
+        sync: false
+      - key: DCLM_DB_PATH
+        value: /var/data/dclm_reports.db
+    disk:
+      name: dclm-report-data
+      mountPath: /var/data
+      sizeGB: 1

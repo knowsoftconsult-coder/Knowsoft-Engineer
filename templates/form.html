@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DCLM Retreat Daily Report</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header class="top"><h1>DCLM DECEMBER 2026 RETREAT</h1><p>Information and Secretariat Section · Daily Unit Report</p></header>
+<main class="wrap">
+{% with messages=get_flashed_messages() %}{% for message in messages %}<div class="flash">{{ message }}</div>{% endfor %}{% endwith %}
+<form method="post" class="card">
+<h2 class="section-title">1. Reporting details</h2><div class="grid">
+<div class="field"><label for="retreat_day">Retreat Day *</label><select id="retreat_day" name="retreat_day" required><option value="">Select day</option>{% for day,date in retreat_days.items() %}<option value="{{ day }}">{{ day }} — {{ date }}</option>{% endfor %}</select></div>
+<div class="field"><label for="unit">Unit / Section *</label><select id="unit" name="unit" required><option value="">Select unit</option>{% for name,count in units.items() %}<option value="{{ name }}" data-count="{{ count }}">{{ name }}</option>{% endfor %}</select></div>
+<div class="field"><label for="expected_count">Expected Members / Workers</label><input id="expected_count" type="number" readonly placeholder="Automatically populated from unit register"></div>
+<div class="field"><label for="present_count">Members / Workers Present *</label><input id="present_count" name="present_count" type="number" min="0" required placeholder="Enter attendance"><div class="hint" id="attendance_hint">Select a unit to see its maximum registered strength.</div></div>
+<div class="field"><label for="leader_name">Unit Leader Name *</label><input id="leader_name" name="leader_name" required maxlength="120"></div>
+<div class="field"><label for="leader_phone">Unit Leader Phone No. *</label><input id="leader_phone" name="leader_phone" required maxlength="30" inputmode="tel"></div>
+</div>
+<h2 class="section-title">2. Daily activity report</h2>
+<div class="field"><label for="progress">Progress Recorded Today *</label><textarea id="progress" name="progress" required placeholder="Describe activities completed, outputs achieved and progress made today..."></textarea></div>
+<div class="field"><label for="challenges">Challenges Encountered</label><textarea id="challenges" name="challenges" placeholder="Describe any challenges, delays or issues encountered..."></textarea></div>
+<div class="field"><label for="recommendations">Recommendations</label><textarea id="recommendations" name="recommendations" placeholder="State proposed actions, support required or recommendations..."></textarea></div>
+<h2 class="section-title">3. Confirmation</h2>
+<div class="field"><label for="signature_name">Name / Electronic Signature of Reporting Leader *</label><input id="signature_name" name="signature_name" required placeholder="Type your full name to confirm this report"></div>
+<p class="muted">Please review your entries before submitting. Each submission is saved with its submission date and time. Submit one report per unit for each retreat day.</p>
+<div class="actions"><button class="btn" type="submit">Submit Daily Report</button></div>
+</form><p class="muted" style="text-align:center">DCLM December 2026 Retreat · Information and Secretariat Section</p>
+</main>
+<script>
+const unit=document.getElementById('unit'), expected=document.getElementById('expected_count'), present=document.getElementById('present_count'), hint=document.getElementById('attendance_hint');
+unit.addEventListener('change',()=>{const opt=unit.options[unit.selectedIndex], n=opt.dataset.count||'';expected.value=n;present.max=n;present.value='';hint.textContent=n?`Attendance must be between 0 and ${n}.`:'Select a unit to see its maximum registered strength.';});
+</script></body></html>
